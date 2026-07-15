@@ -1,10 +1,70 @@
+@odaKodu = E2D5
+@aliId = 72c6eff7-3203-4bca-8978-099dc90fdd0d
+@veliId = fab290d6-39d6-45d6-8545-05af95f9e6b7
+
+
 ### 1) Oda kur
 POST http://localhost:8080/api/rooms
 
-### 2) Odaya katıl — yukarıdan dönen kodu aşağıya yaz
-POST http://localhost:8080/api/rooms/-/players
+### 2) Ali katılır — dönen playerId'yi not et
+POST http://localhost:8080/api/rooms/{{odaKodu}}/players
 Content-Type: application/json
 
-{
-  "name": "Enes"
-}
+{ "name": "Ali" }
+
+### 3) Veli katılır — dönen playerId'yi not et
+POST http://localhost:8080/api/rooms/{{odaKodu}}/players
+Content-Type: application/json
+
+{ "name": "Veli" }
+
+### 4) Oyunu başlat — faz COLLECTING_PROMPTS olmalı
+POST http://localhost:8080/api/rooms/{{odaKodu}}/start
+
+### 5) Ali prompt girer
+POST http://localhost:8080/api/rooms/{{odaKodu}}/prompts
+Content-Type: application/json
+
+{ "playerId": "{{aliId}}", "prompt": "Küs sünger" }
+
+### 6) Veli prompt girer
+POST http://localhost:8080/api/rooms/{{odaKodu}}/prompts
+Content-Type: application/json
+
+{ "playerId": "{{veliId}}", "prompt": "Yalan söyleyince sıkan yüzük" }
+
+### 7) Turları başlat — faz WRITING, currentPrompt dolu olmalı
+POST http://localhost:8080/api/rooms/{{odaKodu}}/start-rounds
+
+### 8) Ali slogan yazar
+POST http://localhost:8080/api/rooms/{{odaKodu}}/slogans
+Content-Type: application/json
+
+{ "playerId": "{{aliId}}", "slogan": "Bulaşıkla küsen tek dostunuz" }
+
+### 9) Veli slogan yazar
+POST http://localhost:8080/api/rooms/{{odaKodu}}/slogans
+Content-Type: application/json
+
+{ "playerId": "{{veliId}}", "slogan": "Dürüstlüğün acıtan hali" }
+
+### 10) Yazmayı kapat — faz VOTING
+POST http://localhost:8080/api/rooms/{{odaKodu}}/close-writing
+
+### 11) Ali, Veli'ye oy verir
+POST http://localhost:8080/api/rooms/{{odaKodu}}/votes
+Content-Type: application/json
+
+{ "voterId": "{{aliId}}", "votedForPlayerId": "{{veliId}}" }
+
+### 12) Veli, Ali'ye oy verir
+POST http://localhost:8080/api/rooms/{{odaKodu}}/votes
+Content-Type: application/json
+
+{ "voterId": "{{veliId}}", "votedForPlayerId": "{{aliId}}" }
+
+### 13) Oylamayı kapat ve puanla — faz RESULTS, skorlar 1-1 olmalı
+POST http://localhost:8080/api/rooms/{{odaKodu}}/close-voting
+
+### 14) İlerle — havuz boşsa GAME_OVER
+POST http://localhost:8080/api/rooms/{{odaKodu}}/advance
