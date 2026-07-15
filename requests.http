@@ -1,0 +1,10 @@
+### 1) Oda kur
+POST http://localhost:8080/api/rooms
+
+### 2) Odaya katıl — yukarıdan dönen kodu aşağıya yaz
+POST http://localhost:8080/api/rooms/-/players
+Content-Type: application/json
+
+{
+  "name": "Enes"
+}
